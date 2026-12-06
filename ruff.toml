@@ -1,0 +1,8 @@
+# Configuration de ruff (linter Python)
+line-length = 100
+target-version = "py312"
+src = [".", "src"]
+
+[lint]
+# E/W : style pycodestyle, F : erreurs (pyflakes), I : ordre des imports, B : pièges courants
+select = ["E", "W", "F", "I", "B"]
