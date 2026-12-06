@@ -10,6 +10,8 @@ Toutes les évolutions notables du projet. Format inspiré de
 
 ### Modifié
 - `train.max_depth` : 8 → 4 dans `params.yaml`.
+- Tests : `httpx` remplacé par `httpx2==2.18.0`, le client que Starlette recommande pour
+  `TestClient` (supprime l'avertissement de dépréciation ; aucun effet sur le modèle).
 
 ### Métriques avant / après (même jeu de test, 269 relevés)
 
