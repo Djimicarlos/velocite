@@ -13,6 +13,16 @@ train:
   max_depth: 8
   seed: 42
 
+quality:
+  # Porte de qualité : ./run.sh s'arrête si le modèle passe sous l'un de ces seuils.
+  # roc_auc 0.85 = niveau de la règle simple « peu de vélos » (AUC 0.851 avec velos_dispo seul) :
+  #   en dessous, le modèle n'apporte rien de plus qu'une règle de bon sens.
+  # f1 0.55 : « toujours vide » donne 0.33 ; la meilleure règle à seuil sur velos_dispo, 0.59.
+  #   On exige nettement mieux que le trivial, avec une marge pour un petit jeu de test
+  #   (269 relevés, 54 « vide »).
+  roc_auc_min: 0.85
+  f1_min: 0.55
+
 api:
   # Au-delà de ce risque, l'API annonce « station vide dans l'heure »
   seuil_decision: 0.5
