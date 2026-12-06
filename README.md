@@ -7,6 +7,12 @@ TP maison du cours MLOps (aivancity, PGE3). Point de départ : le prototype d'un
 qui « marche sur son PC ». Ce dépôt en fait un service **versionné, reproductible, testé, vérifié
 par une CI, conteneurisé et livré en deux versions** (`v1.0.0`, `v1.1.0`).
 
+> **Note : travail réalisé seul.** Ce TP prévu en binôme a été fait par une seule personne
+> (compte GitHub `Djimicarlos`). Le flux demandé a quand même été suivi pour chaque étape : une
+> branche par correction, une pull request testée par la CI, puis une fusion dans `main`
+> ([7 pull requests](https://github.com/Djimicarlos/velocite/pulls?q=is%3Apr+is%3Amerged)).
+> Faute de second membre, ces pull requests ont été relues et fusionnées par leur auteur.
+
 ## Le cas
 
 VéloCité est une équipe **fictive** d'exploitation de vélos en libre-service. Elle s'occupe de la
@@ -68,7 +74,7 @@ Prérequis : Git, Python 3.12, Docker. Sous Windows, lancer les commandes `./run
 git clone https://github.com/Djimicarlos/velocite.git
 cd velocite
 
-python3.12 -m venv .venv
+python3.12 -m venv .venv               # Windows : py -3.12 -m venv .venv
 source .venv/bin/activate              # Windows (Git Bash) : source .venv/Scripts/activate
 pip install -r requirements.txt
 
@@ -101,19 +107,28 @@ Outils de développement (facultatif) : `pip install -r requirements-dev.txt && 
 
 ### Preuve qu'elles ne changent plus
 
-Deux `./run.sh` de suite, en local (Windows) :
+Deux `./run.sh` de suite, en local (Windows), pour chaque version :
 
 ```
+# v1.0.0
 $ ./run.sh | tail -2
 {'accuracy': 0.7807, 'f1': 0.5874, 'roc_auc': 0.8588}
 Modèle accepté : roc_auc 0.8588 >= 0.85, f1 0.5874 >= 0.55
 $ ./run.sh | tail -2
 {'accuracy': 0.7807, 'f1': 0.5874, 'roc_auc': 0.8588}
 Modèle accepté : roc_auc 0.8588 >= 0.85, f1 0.5874 >= 0.55
+
+# v1.1.0
+$ ./run.sh | tail -2
+{'accuracy': 0.7658, 'f1': 0.5882, 'roc_auc': 0.8628}
+Modèle accepté : roc_auc 0.8628 >= 0.85, f1 0.5882 >= 0.55
+$ ./run.sh | tail -2
+{'accuracy': 0.7658, 'f1': 0.5882, 'roc_auc': 0.8628}
+Modèle accepté : roc_auc 0.8628 >= 0.85, f1 0.5882 >= 0.55
 ```
 
-La CI (Linux, Python 3.12) trouve exactement les mêmes valeurs, et `git status` est propre après
-`./run.sh` (vérifié dans la CI). Avec le kit de départ, trois lancements donnaient trois
+La CI (Linux, Python 3.12) trouve exactement les mêmes valeurs. Un clone neuf du dépôt donne aussi
+les mêmes valeurs, et `git status` reste propre après `./run.sh` (vérifié aussi dans la CI). Avec le kit de départ, trois lancements donnaient trois
 résultats : ROC AUC 0.8629, puis 0.8653, puis 0.9013.
 
 ### Porte de qualité : des seuils justifiés
@@ -187,11 +202,12 @@ On revient à la v1.0.0 en une commande si le terrain dit le contraire.
 
 ### Passer d'une version à l'autre
 
-Les deux images existent (`docker images velocite`) :
+Les deux images existent, chacune construite depuis son étiquette Git :
 
 ```
+$ docker images velocite
 REPOSITORY   TAG       IMAGE ID       SIZE
-velocite     1.1.0     14ba0073c504   696MB
+velocite     1.1.0     c409bff801d8   696MB
 velocite     1.0.0     c32774b8c392   698MB
 ```
 
@@ -201,11 +217,15 @@ On lance la 1.1.0, puis on revient à la 1.0.0 ; `/health` dit quelle version r�
 $ VELOCITE_VERSION=1.1.0 docker compose up -d
 $ docker compose ps
 NAME             IMAGE            STATUS
-velocite-api-1   velocite:1.1.0   Up 6 seconds (healthy)
+velocite-api-1   velocite:1.1.0   Up 5 seconds (healthy)
 $ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"1.1.0"}
 $ curl -X POST http://127.0.0.1:8000/predict ... (sortie de concert)
 {"risque":0.749,"vide_dans_1h":true,"version":"1.1.0"}
+$ curl -X POST http://127.0.0.1:8000/predict ... ("meteo": "neige")
+HTTP 422
+$ docker compose exec api whoami
+velocite
 
 $ VELOCITE_VERSION=1.0.0 docker compose up -d
 $ docker compose ps
@@ -215,6 +235,10 @@ $ curl http://127.0.0.1:8000/health
 {"status":"ok","version":"1.0.0"}
 $ curl -X POST http://127.0.0.1:8000/predict ... (sortie de concert)
 {"risque":0.74,"vide_dans_1h":true,"version":"1.0.0"}
+$ curl -X POST http://127.0.0.1:8000/predict ... ("meteo": "neige")
+HTTP 422
+$ docker compose exec api whoami
+velocite
 ```
 
 Pour reconstruire une version précise depuis Git :
