@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Installer ruff
+        run: pip install -r requirements-dev.txt
+      - name: Lint (ruff)
+        run: ruff check .
+
+  test:
+    name: Chaîne + tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Installer les dépendances
+        run: pip install -r requirements.txt
+      - name: Lancer la chaîne (md5, prepare, train, evaluate, porte de qualité)
+        run: ./run.sh
+      - name: Métriques
+        run: cat metrics.json
+      - name: Tests
+        run: pytest -v
+      - name: Le dépôt reste propre après ./run.sh
+        run: test -z "$(git status --porcelain)"
