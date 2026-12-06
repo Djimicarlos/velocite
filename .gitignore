@@ -1,0 +1,16 @@
+# Environnement Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Artefacts recalculés par ./run.sh
+models/
+data/processed/
+metrics.json
+
+# Divers
+.DS_Store
+.vscode/
+.idea/
