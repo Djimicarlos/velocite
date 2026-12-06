@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+models
+data/processed
+metrics.json
+tests
+*.md
