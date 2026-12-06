@@ -97,6 +97,7 @@ Outils de développement (facultatif) : `pip install -r requirements-dev.txt && 
 | Version | Réglage | accuracy | F1 | ROC AUC |
 |---|---|---|---|---|
 | v1.0.0 | `max_depth: 8` | 0.7807 | 0.5874 | 0.8588 |
+| v1.1.0 | `max_depth: 4` | 0.7658 | 0.5882 | **0.8628** |
 
 ### Preuve qu'elles ne changent plus
 
@@ -166,6 +167,59 @@ HTTP 422
 ```
 
 `"heure": 25` → `HTTP 422` également.
+
+## Deux versions : v1.0.0 → v1.1.0
+
+La v1.1.0 change **un seul réglage** dans `params.yaml` : `train.max_depth` passe de 8 à 4 (des
+arbres moins profonds). Le changement a suivi le même chemin que le reste : une branche, une pull
+request testée par la CI, puis le fichier `VERSION` à 1.1.0, le `CHANGELOG.md`, l'étiquette
+`v1.1.0` et l'image `velocite:1.1.0`. La porte de qualité l'accepte
+(`roc_auc 0.8628 >= 0.85, f1 0.5882 >= 0.55`) et deux `./run.sh` de suite donnent les mêmes
+valeurs.
+
+**La v1.1.0 est-elle meilleure ?** Un peu : ROC AUC 0.8628 contre 0.8588 et F1 0.5882 contre
+0.5874, avec des arbres deux fois moins profonds, donc un modèle plus simple et moins exposé au
+sur-apprentissage. L'accuracy baisse un peu (0.766 contre 0.781), et sur 269 relevés le gain reste
+dans le bruit.
+**La garderiez-vous en service ?** Oui : elle classe un peu mieux les heures à risque (c'est ce
+qui compte pour décider où envoyer le camion), son F1 est au moins égal et elle est plus simple.
+On revient à la v1.0.0 en une commande si le terrain dit le contraire.
+
+### Passer d'une version à l'autre
+
+Les deux images existent (`docker images velocite`) :
+
+```
+REPOSITORY   TAG       IMAGE ID       SIZE
+velocite     1.1.0     14ba0073c504   696MB
+velocite     1.0.0     c32774b8c392   698MB
+```
+
+On lance la 1.1.0, puis on revient à la 1.0.0 ; `/health` dit quelle version répond :
+
+```
+$ VELOCITE_VERSION=1.1.0 docker compose up -d
+$ docker compose ps
+NAME             IMAGE            STATUS
+velocite-api-1   velocite:1.1.0   Up 6 seconds (healthy)
+$ curl http://127.0.0.1:8000/health
+{"status":"ok","version":"1.1.0"}
+$ curl -X POST http://127.0.0.1:8000/predict ... (sortie de concert)
+{"risque":0.749,"vide_dans_1h":true,"version":"1.1.0"}
+
+$ VELOCITE_VERSION=1.0.0 docker compose up -d
+$ docker compose ps
+NAME             IMAGE            STATUS
+velocite-api-1   velocite:1.0.0   Up 5 seconds (healthy)
+$ curl http://127.0.0.1:8000/health
+{"status":"ok","version":"1.0.0"}
+$ curl -X POST http://127.0.0.1:8000/predict ... (sortie de concert)
+{"risque":0.74,"vide_dans_1h":true,"version":"1.0.0"}
+```
+
+Pour reconstruire une version précise depuis Git :
+`git checkout v1.0.0 && docker build -t velocite:1.0.0 .` (même chose avec `v1.1.0`), ou
+`docker pull ghcr.io/djimicarlos/velocite:1.0.0`.
 
 ## Défauts trouvés
 
