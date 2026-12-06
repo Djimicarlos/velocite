@@ -12,3 +12,7 @@ train:
   n_estimators: 200
   max_depth: 8
   seed: 42
+
+api:
+  # Au-delà de ce risque, l'API annonce « station vide dans l'heure »
+  seuil_decision: 0.5
