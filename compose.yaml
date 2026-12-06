@@ -2,7 +2,7 @@ services:
   api:
     build: .
     # Choisir la version : VELOCITE_VERSION=1.0.0 docker compose up -d
-    image: velocite:${VELOCITE_VERSION:-1.0.0}
+    image: velocite:${VELOCITE_VERSION:-1.1.0}
     ports:
       - "8000:8000"
     restart: unless-stopped
