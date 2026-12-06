@@ -7,23 +7,17 @@ import sys
 
 import pandas as pd
 
-METEO = {"soleil": 0, "nuageux": 1, "pluie": 2}
-JOURS = {"lundi": 0, "mardi": 1, "mercredi": 2, "jeudi": 3, "vendredi": 4,
-         "samedi": 5, "dimanche": 6}
-EVENEMENT = {"aucun": 0, "concert": 1, "spectacle": 2}
+from features import encoder
 
 
 def preparer(df, colonnes_modele):
     """Encode un DataFrame de relevés comme à l'entraînement."""
-    X = df.drop(columns=["date_heure", "evenement_nom", "vide_dans_1h"], errors="ignore").copy()
-    X["meteo"] = [METEO[m] for m in X["meteo"]]
-    X["jour_semaine"] = [JOURS[j] for j in X["jour_semaine"]]
-    X["evenement_arena"] = [EVENEMENT[e] for e in X["evenement_arena"]]
-    return X[list(colonnes_modele)]
+    return encoder(df)[list(colonnes_modele)]
 
 
 def charger_modele(chemin="models/model.pkl"):
-    return pickle.load(open(chemin, "rb"))
+    with open(chemin, "rb") as f:
+        return pickle.load(f)
 
 
 if __name__ == "__main__":
